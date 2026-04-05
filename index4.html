@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<title>FN Tweaks</title>
+<style>
+body {
+  margin:0;
+  background:black;
+  font-family:Arial;
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+#appBox {
+  width:320px;
+  height:520px;
+  background:#050505;
+  border-radius:20px;
+  border:1px solid #1f1f2a;
+  overflow:hidden;
+  box-shadow:0 0 30px rgba(0,0,0,0.6);
+}
+
+/* PREMIUM LOADING */
+#loading {
+  width:100%; height:100%;
+  display:flex; flex-direction:column;
+  justify-content:center; align-items:center;
+  background:radial-gradient(circle at center, #111 0%, black 70%);
+}
+
+#logoBox {
+  width:120px; height:120px;
+  border-radius:20px;
+  border:2px solid #a855f7;
+  display:flex; justify-content:center; align-items:center;
+  margin-bottom:16px;
+  box-shadow:0 0 25px rgba(168,85,247,0.4);
+  animation: pulse 2s infinite ease-in-out;
+}
+
+#logo {
+  font-size:50px;
+  color:#a855f7;
+}
+
+#loadingText {
+  color:#a855f7;
+  font-size:14px;
+  margin-bottom:10px;
+  letter-spacing:1px;
+}
+
+.loader {
+  width:40px;
+  height:4px;
+  background:#222;
+  border-radius:4px;
+  overflow:hidden;
+}
+
+.loader::after {
+  content:'';
+  display:block;
+  width:40%;
+  height:100%;
+  background:#a855f7;
+  animation: loading 1.2s infinite;
+}
+
+@keyframes loading {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+
+@keyframes pulse {
+  0% { box-shadow:0 0 10px rgba(168,85,247,0.3); }
+  50% { box-shadow:0 0 30px rgba(168,85,247,0.8); }
+  100% { box-shadow:0 0 10px rgba(168,85,247,0.3); }
+}
+
+#app { display:none; height:100%; }
+
+header {
+  text-align:center;
+  padding:10px;
+  color:#a855f7;
+  font-size:14px;
+  border-bottom:1px solid #222;
+}
+
+.tabs { display:flex; font-size:12px; }
+.tab { flex:1; text-align:center; padding:8px; color:#777; cursor:pointer; }
+.tab.active { color:#a855f7; border-bottom:2px solid #a855f7; }
+
+.content { padding:10px; }
+
+.item {
+  display:flex; justify-content:space-between; align-items:center;
+  background:#0b0b0f; padding:10px; margin:6px 0;
+  border-radius:8px; border:1px solid #1f1f2a;
+  font-size:12px;
+}
+
+.toggle {
+  width:18px; height:18px;
+  border-radius:4px;
+  border:2px solid #444;
+  background:#1a1a22;
+}
+
+.toggle.on { background:#22c55e; border-color:#22c55e; }
+
+.progress-bar {
+  height:8px;
+  background:#111;
+  margin:8px 10px;
+  border-radius:6px;
+  overflow:hidden;
+}
+
+.progress { height:100%; width:0%; background:#a855f7; }
+
+#status { font-size:11px; color:#666; padding:0 10px 10px; }
+
+</style>
+</head>
+<body>
+
+<div id="appBox">
+
+  <div id="loading">
+    <div id="logoBox">
+      <div id="logo">F</div>
+    </div>
+    <div id="loadingText">FN Tweaks</div>
+    <div class="loader"></div>
+  </div>
+
+  <div id="app">
+    <header>FN Tweaks</header>
+
+    <div class="tabs">
+      <div class="tab active" onclick="showTab(0,this)">Combat</div>
+      <div class="tab" onclick="showTab(1,this)">Performance</div>
+      <div class="tab" onclick="showTab(2,this)">Macros</div>
+    </div>
+
+    <div class="content" id="tab0">
+      <div class="item" onclick="toggle(this,'Aim Assist')">
+        <div>Aim Assist</div>
+        <div class="toggle"></div>
+      </div>
+    </div>
+
+    <div class="content" id="tab1" style="display:none">
+      <div class="item" onclick="toggle(this,'FPS Boost')">
+        <div>FPS Boost</div>
+        <div class="toggle"></div>
+      </div>
+      <div class="item" onclick="toggle(this,'Low Latency Boost')">
+        <div>Low Latency Boost</div>
+        <div class="toggle"></div>
+      </div>
+    </div>
+
+    <div class="content" id="tab2" style="display:none">
+      <div class="item" onclick="toggle(this,'Drag Macro')">
+        <div>Drag Macro</div>
+        <div class="toggle"></div>
+      </div>
+      <div class="item" onclick="toggle(this,'Build Hacks')">
+        <div>Build Hacks</div>
+        <div class="toggle"></div>
+      </div>
+    </div>
+
+    <div class="progress-bar"><div class="progress" id="progress"></div></div>
+    <div id="status">Idle</div>
+  </div>
+
+</div>
+
+<script>
+setTimeout(()=>{
+  loading.style.display='none';
+  app.style.display='block';
+},2000);
+
+function showTab(index,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+
+  document.querySelectorAll('.content').forEach((c,i)=>{
+    if(i===index) c.style.display='block';
+    else if(i<3) c.style.display='none';
+  });
+
+  document.getElementById('progress').style.width='0%';
+  document.getElementById('status').innerText='Idle';
+}
+
+function toggle(el,feature){
+  const box=el.querySelector('.toggle');
+  const progress=document.getElementById('progress');
+  const status=document.getElementById('status');
+
+  let p=0; progress.style.width='0%';
+  status.innerText='Applying '+feature;
+
+  const i=setInterval(()=>{
+    p+=25; if(p>=100)p=100;
+    progress.style.width=p+'%';
+
+    if(p===100){
+      clearInterval(i);
+      box.classList.toggle('on');
+      status.innerText=feature+' applied';
+    }
+  },100);
+}
+</script>
+
+</body>
+</html>
